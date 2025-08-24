@@ -1,0 +1,442 @@
+﻿<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DEMO • Hotel Plan Completo</title>
+  <meta name="description" content="Sitio de muestra (Plan Completo) para hotel/posada. Incluye secciones robustas, reservas y componentes listos para personalizar." />
+  <!-- Tailwind Play CDN (para demos). En producción, compilar Tailwind. -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    body{font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial}
+    .ribbon-demo{position:fixed;left:-60px;top:22px;background:#334155;color:#fff;padding:8px 80px;transform:rotate(-35deg);z-index:50;font-weight:700;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+    .shadow-soft{box-shadow:0 8px 30px rgba(0,0,0,.08)}
+  </style>
+  <script>
+    /* ================================
+       ⚙️ VARIABLES A PERSONALIZAR
+       ================================ */
+    const BRAND_NAME       = 'Hotel Demo Completo';
+    const WHATSAPP_NUMBER  = '5493764000000'; // 549 + área + número (sin + ni 0)
+    const EMAIL_CONTACT    = 'info@demo.com';
+    const ADDRESS_FULL     = 'Calle 123, Ciudad, Misiones, Argentina';
+    const CITY             = 'Ciudad';
+    const BOOKING_URL      = ''; // si el hotel usa motor de reservas externo, colocarlo aquí
+
+    /* Helpers */
+    function applyBranding(){
+      document.querySelectorAll('[data-brand]').forEach(el=> el.textContent = BRAND_NAME);
+      document.querySelectorAll('[data-address]').forEach(el=> el.textContent = ADDRESS_FULL);
+      document.querySelectorAll('[data-city]').forEach(el=> el.textContent = CITY);
+      document.querySelectorAll('[data-email]').forEach(el=> el.textContent = EMAIL_CONTACT);
+      document.querySelectorAll('[data-wa]').forEach(el=> el.textContent = '+'+WHATSAPP_NUMBER);
+      document.getElementById('year').textContent = new Date().getFullYear();
+    }
+
+    function setRoom(room){
+      const r = document.getElementById('room');
+      if(r) r.value = room;
+      document.getElementById('reserva').scrollIntoView({behavior:'smooth'});
+    }
+
+    function sendWhatsAppReserva(e){
+      e.preventDefault();
+      const room = document.getElementById('room').value || 'a confirmar';
+      const checkin = document.getElementById('checkin').value || 'sin fecha';
+      const checkout = document.getElementById('checkout').value || 'sin fecha';
+      const guests = document.getElementById('guests').value || '2';
+      const msg = `Hola! Quiero reservar en ${BRAND_NAME}.%0A`+
+                  `Habitación: ${room}%0A`+
+                  `Check-in: ${checkin}%0A`+
+                  `Check-out: ${checkout}%0A`+
+                  `Huéspedes: ${guests}%0A`+
+                  `¿Hay disponibilidad?`;
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`;
+      window.open(url,'_blank');
+    }
+
+    function sendWhatsAppContacto(e){
+      e.preventDefault();
+      const nombre = document.getElementById('c_name').value || '';
+      const email  = document.getElementById('c_email').value || '';
+      const motivo = document.getElementById('c_reason').value || 'Consulta general';
+      const mensaje= document.getElementById('c_msg').value || '';
+      const body   = `Hola! Soy ${nombre}.%0AEmail: ${email}%0AMotivo: ${motivo}%0AConsulta: ${mensaje}`;
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${body}`;
+      window.open(url,'_blank');
+    }
+
+    document.addEventListener('DOMContentLoaded', ()=>{
+      applyBranding();
+      /* JSON-LD Schema de Hotel (DEMO) */
+      const ld = {
+        "@context":"https://schema.org",
+        "@type":"Hotel",
+        "name": BRAND_NAME,
+        "address": {
+          "@type":"PostalAddress",
+          "streetAddress": ADDRESS_FULL,
+          "addressLocality": CITY,
+          "addressCountry": "AR"
+        },
+        "telephone":"+"+WHATSAPP_NUMBER,
+        "url": location.href
+      };
+      const s = document.createElement('script');
+      s.type='application/ld+json';
+      s.textContent = JSON.stringify(ld);
+      document.head.appendChild(s);
+    });
+  </script>
+</head>
+<body class="bg-white text-slate-900">
+  <!-- CINTA DEMO -->
+  <div class="ribbon-demo">DEMO • Contenido ilustrativo</div>
+
+  <!-- NAV -->
+  <nav class="sticky top-0 z-50 backdrop-blur bg-white/85 border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 grid place-content-center text-white font-extrabold" aria-hidden>H</div>
+        <span class="font-extrabold tracking-tight"><span data-brand></span> • DEMO Completa</span>
+      </div>
+      <div class="hidden md:flex items-center gap-5 text-sm">
+        <a href="#habitaciones" class="hover:underline">Habitaciones</a>
+        <a href="#servicios" class="hover:underline">Servicios</a>
+        <a href="#ofertas" class="hover:underline">Ofertas</a>
+        <a href="#atracciones" class="hover:underline">Atracciones</a>
+        <a href="#politicas" class="hover:underline">Políticas</a>
+        <a href="#contacto" class="hover:underline">Contacto</a>
+        <a href="#reserva" class="px-4 py-2 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700">Reservar</a>
+      </div>
+      <a href="#reserva" class="md:hidden px-3 py-2 rounded-lg bg-emerald-600 text-white">Reservar</a>
+    </div>
+  </nav>
+
+  <!-- HERO full-bleed -->
+  <header class="relative w-full">
+    <div class="relative w-full h-[70vh] md:h-[84vh]">
+      <!-- Reemplazá por tu foto o slider -->
+      <img src="https://images.unsplash.com/photo-1501117716987-c8e2a4a3d021?q=80&w=1600&auto=format&fit=crop" alt="Lobby del hotel" class="w-full h-full object-cover" />
+      <div class="absolute inset-0 bg-black/40"></div>
+      <div class="absolute inset-0">
+        <div class="max-w-7xl mx-auto h-full px-4 flex items-center">
+          <div class="text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.35)] max-w-2xl">
+            <p class="text-xs inline-block px-2 py-1 rounded-lg border border-white/40 bg-white/10">Plan Completo</p>
+            <h1 class="mt-3 text-4xl md:text-6xl font-extrabold leading-tight">Tu estadía ideal en <span class="text-emerald-200" data-brand></span></h1>
+            <p class="mt-4 text-lg text-white/90">Sitio completo con todo lo que un hotel necesita para convertir: habitaciones con detalle, servicios, ofertas, mapa, políticas y contacto.</p>
+            <div class="mt-6 flex flex-wrap gap-3">
+              <a href="#habitaciones" class="px-5 py-3 rounded-xl border border-white/60 bg-white/10 hover:bg-white/20">Ver habitaciones</a>
+              <a href="#reserva" class="px-5 py-3 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700">Reservar ahora</a>
+              ${BOOKING_URL ? `<a href="${BOOKING_URL}" target="_blank" class="px-5 py-3 rounded-xl bg-white text-slate-900">Motor de reservas</a>` : ''}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HIGHLIGHTS -->
+  <section class="max-w-7xl mx-auto px-4 py-12">
+    <div class="grid md:grid-cols-3 gap-4">
+      <div class="p-5 rounded-2xl border border-slate-200 bg-white shadow-soft"><p class="text-2xl">📍</p><p class="font-bold mt-1">Ubicación privilegiada</p><p class="text-sm text-slate-600">A pasos de atracciones clave en <span data-city></span>.</p></div>
+      <div class="p-5 rounded-2xl border border-slate-200 bg-white shadow-soft"><p class="text-2xl">🍽️</p><p class="font-bold mt-1">Experiencia gastronómica</p><p class="text-sm text-slate-600">Desayuno incluido y restaurante propio.</p></div>
+      <div class="p-5 rounded-2xl border border-slate-200 bg-white shadow-soft"><p class="text-2xl">🧘</p><p class="font-bold mt-1">Bienestar & Spa</p><p class="text-sm text-slate-600">Servicios para desconectar y recargar energías.</p></div>
+    </div>
+  </section>
+
+  <!-- HABITACIONES (Listado) -->
+  <section id="habitaciones" class="max-w-7xl mx-auto px-4 py-12">
+    <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight">Habitaciones</h2>
+    <p class="mt-2 text-slate-700">Hacé clic en “Ver detalle” para conocer cada tipo de habitación.</p>
+
+    <div class="mt-6 grid md:grid-cols-3 gap-4">
+      <!-- Room Card template -->
+      <article class="rounded-2xl overflow-hidden bg-white border border-slate-200 shadow-soft">
+        <div class="aspect-video bg-slate-100 grid place-content-center text-slate-500">Foto Standard</div>
+        <div class="p-4">
+          <h3 class="font-bold">Standard</h3>
+          <p class="text-sm text-slate-600">Cama queen, aire, TV, wifi. Desayuno incluido.</p>
+          <div class="mt-3 flex items-center justify-between">
+            <span class="text-sm text-emerald-700">Desde $XX.XXX</span>
+            <div class="flex gap-4">
+              <button class="text-sm underline" onclick="document.getElementById('modal-standard').showModal()">Ver detalle</button>
+              <button class="text-sm underline" onclick="setRoom('Standard')">Reservar</button>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="rounded-2xl overflow-hidden bg-white border border-slate-200 shadow-soft">
+        <div class="aspect-video bg-slate-100 grid place-content-center text-slate-500">Foto Superior</div>
+        <div class="p-4">
+          <h3 class="font-bold">Superior</h3>
+          <p class="text-sm text-slate-600">Vista al jardín, frigobar, smart TV.</p>
+          <div class="mt-3 flex items-center justify-between">
+            <span class="text-sm text-emerald-700">Desde $XX.XXX</span>
+            <div class="flex gap-4">
+              <button class="text-sm underline" onclick="document.getElementById('modal-superior').showModal()">Ver detalle</button>
+              <button class="text-sm underline" onclick="setRoom('Superior')">Reservar</button>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="rounded-2xl overflow-hidden bg-white border border-slate-200 shadow-soft">
+        <div class="aspect-video bg-slate-100 grid place-content-center text-slate-500">Foto Suite</div>
+        <div class="p-4">
+          <h3 class="font-bold">Suite</h3>
+          <p class="text-sm text-slate-600">Amplia, balcón privado, hidromasaje.</p>
+          <div class="mt-3 flex items-center justify-between">
+            <span class="text-sm text-emerald-700">Desde $XX.XXX</span>
+            <div class="flex gap-4">
+              <button class="text-sm underline" onclick="document.getElementById('modal-suite').showModal()">Ver detalle</button>
+              <button class="text-sm underline" onclick="setRoom('Suite')">Reservar</button>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Modales de detalle de habitación -->
+  <dialog id="modal-standard" class="p-0 rounded-2xl w-[92vw] md:w-[720px] shadow-soft">
+    <div class="p-6 bg-white">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-bold">Standard — Detalle</h3>
+        <button class="text-slate-500" onclick="this.closest('dialog').close()">Cerrar ✕</button>
+      </div>
+      <div class="mt-4 grid md:grid-cols-2 gap-4">
+        <div class="aspect-video bg-slate-100 grid place-content-center text-slate-500">Galería (x3)</div>
+        <ul class="text-sm text-slate-700 space-y-1 list-disc list-inside">
+          <li>Cama queen • Ropa de cama premium</li>
+          <li>Baño privado con amenities</li>
+          <li>Smart TV • Aire acondicionado</li>
+          <li>Superficie: 22 m² • Vista interna</li>
+        </ul>
+      </div>
+      <div class="mt-4 flex gap-3">
+        <button class="px-4 py-2 rounded-xl bg-emerald-600 text-white" onclick="setRoom('Standard');document.getElementById('reserva').scrollIntoView({behavior:'smooth'}); this.closest('dialog').close()">Reservar</button>
+        <button class="px-4 py-2 rounded-xl border" onclick="this.closest('dialog').close()">Cerrar</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="modal-superior" class="p-0 rounded-2xl w-[92vw] md:w-[720px] shadow-soft">
+    <div class="p-6 bg-white">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-bold">Superior — Detalle</h3>
+        <button class="text-slate-500" onclick="this.closest('dialog').close()">Cerrar ✕</button>
+      </div>
+      <div class="mt-4 grid md:grid-cols-2 gap-4">
+        <div class="aspect-video bg-slate-100 grid place-content-center text-slate-500">Galería (x3)</div>
+        <ul class="text-sm text-slate-700 space-y-1 list-disc list-inside">
+          <li>Vista al jardín • Balcón francés</li>
+          <li>Frigobar • Caja fuerte</li>
+          <li>Smart TV • Aire acondicionado</li>
+          <li>Superficie: 26 m²</li>
+        </ul>
+      </div>
+      <div class="mt-4 flex gap-3">
+        <button class="px-4 py-2 rounded-xl bg-emerald-600 text-white" onclick="setRoom('Superior');document.getElementById('reserva').scrollIntoView({behavior:'smooth'}); this.closest('dialog').close()">Reservar</button>
+        <button class="px-4 py-2 rounded-xl border" onclick="this.closest('dialog').close()">Cerrar</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="modal-suite" class="p-0 rounded-2xl w-[92vw] md:w-[720px] shadow-soft">
+    <div class="p-6 bg-white">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-bold">Suite — Detalle</h3>
+        <button class="text-slate-500" onclick="this.closest('dialog').close()">Cerrar ✕</button>
+      </div>
+      <div class="mt-4 grid md:grid-cols-2 gap-4">
+        <div class="aspect-video bg-slate-100 grid place-content-center text-slate-500">Galería (x3)</div>
+        <ul class="text-sm text-slate-700 space-y-1 list-disc list-inside">
+          <li>Balcón privado • Hidromasaje</li>
+          <li>Vista a la ciudad</li>
+          <li>Set de amenities premium</li>
+          <li>Superficie: 32 m²</li>
+        </ul>
+      </div>
+      <div class="mt-4 flex gap-3">
+        <button class="px-4 py-2 rounded-xl bg-emerald-600 text-white" onclick="setRoom('Suite');document.getElementById('reserva').scrollIntoView({behavior:'smooth'}); this.closest('dialog').close()">Reservar</button>
+        <button class="px-4 py-2 rounded-xl border" onclick="this.closest('dialog').close()">Cerrar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- SERVICIOS & AMENITIES -->
+  <section id="servicios" class="max-w-7xl mx-auto px-4 py-12">
+    <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight">Servicios & Amenities</h2>
+    <p class="mt-2 text-slate-700">Todo lo que necesitás para una estadía perfecta.</p>
+    <div class="mt-6 grid sm:grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-soft"><span class="text-2xl">🍽️</span><p class="font-bold mt-1">Desayuno buffet</p><p class="text-sm text-slate-600">Opciones regionales, sin TACC y veggies.</p></div>
+      <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-soft"><span class="text-2xl">🏊‍♂️</span><p class="font-bold mt-1">Piscina & Solárium</p><p class="text-sm text-slate-600">Toallas incluidas.</p></div>
+      <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-soft"><span class="text-2xl">🧖</span><p class="font-bold mt-1">Spa & Masajes</p><p class="text-sm text-slate-600">Con cargo, reservar turno.</p></div>
+      <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-soft"><span class="text-2xl">🚗</span><p class="font-bold mt-1">Estacionamiento</p><p class="text-sm text-slate-600">Cochera cubierta sujeta a disponibilidad.</p></div>
+      <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-soft"><span class="text-2xl">📶</span><p class="font-bold mt-1">Wi‑Fi alta velocidad</p><p class="text-sm text-slate-600">Ideal trabajo remoto.</p></div>
+      <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-soft"><span class="text-2xl">👶</span><p class="font-bold mt-1">Cunas & Family</p><p class="text-sm text-slate-600">Bajo solicitud.</p></div>
+      <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-soft"><span class="text-2xl">🐾</span><p class="font-bold mt-1">Pet‑friendly</p><p class="text-sm text-slate-600">Consultar reglas.</p></div>
+      <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-soft"><span class="text-2xl">🧺</span><p class="font-bold mt-1">Lavandería</p><p class="text-sm text-slate-600">Servicio con cargo.</p></div>
+    </div>
+  </section>
+
+  <!-- OFERTAS / PAQUETES -->
+  <section id="ofertas" class="max-w-7xl mx-auto px-4 py-12">
+    <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight">Ofertas & Paquetes</h2>
+    <p class="mt-2 text-slate-700">Promos para temporada baja, escapadas y fines de semana.</p>
+    <div class="mt-6 grid md:grid-cols-3 gap-4">
+      <article class="p-5 rounded-2xl bg-white border border-slate-200 shadow-soft">
+        <p class="font-bold">Escapada 2 noches</p>
+        <p class="text-sm text-slate-600">Incluye desayuno + late check‑out.</p>
+        <a href="#reserva" class="mt-3 inline-block text-sm underline">Lo quiero</a>
+      </article>
+      <article class="p-5 rounded-2xl bg-white border border-slate-200 shadow-soft">
+        <p class="font-bold">3×2 Fin de semana</p>
+        <p class="text-sm text-slate-600">Pagás 2 noches y te quedás 3.</p>
+        <a href="#reserva" class="mt-3 inline-block text-sm underline">Lo quiero</a>
+      </article>
+      <article class="p-5 rounded-2xl bg-white border border-slate-200 shadow-soft">
+        <p class="font-bold">Spa Day + Habitación</p>
+        <p class="text-sm text-slate-600">Masajes y acceso a spa con estadía.</p>
+        <a href="#reserva" class="mt-3 inline-block text-sm underline">Lo quiero</a>
+      </article>
+    </div>
+  </section>
+
+  <!-- ATRACCIONES & MAPA -->
+  <section id="atracciones" class="max-w-7xl mx-auto px-4 py-12">
+    <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight">Atracciones cercanas</h2>
+    <p class="mt-2 text-slate-700">Descubrí lo mejor de <span data-city></span>.</p>
+    <div class="mt-6 grid md:grid-cols-2 gap-4">
+      <div class="rounded-2xl border border-slate-200 bg-white p-4">
+        <ul class="space-y-2 text-sm">
+          <li>🗺️ Centro histórico — 8 min</li>
+          <li>🌳 Cataratas / Parque — 25 min</li>
+          <li>🍽️ Zona gastronómica — 5 min</li>
+          <li>🛍️ Paseo de compras — 12 min</li>
+        </ul>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-4">
+        <div class="aspect-[16/9] bg-slate-100 grid place-content-center text-slate-500">Mapa / Embed (DEMO)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- POLÍTICAS -->
+  <section id="politicas" class="max-w-7xl mx-auto px-4 py-12">
+    <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight">Políticas</h2>
+    <div class="mt-6 grid md:grid-cols-3 gap-4 text-sm">
+      <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-soft">
+        <p class="font-semibold">Check‑in / Check‑out</p>
+        <p class="text-slate-600 mt-1">Check‑in 14:00 • Check‑out 10:00.</p>
+      </div>
+      <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-soft">
+        <p class="font-semibold">Cancelación</p>
+        <p class="text-slate-600 mt-1">Flexible con aviso previo (condiciones DEMO).</p>
+      </div>
+      <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-soft">
+        <p class="font-semibold">Menores & Mascotas</p>
+        <p class="text-slate-600 mt-1">Consultar reglas y cupos.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESERVA RÁPIDA -->
+  <section id="reserva" class="max-w-7xl mx-auto px-4 py-12">
+    <div class="md:flex md:items-end md:justify-between">
+      <div>
+        <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight">Reserva rápida</h2>
+        <p class="mt-2 text-slate-700">Elegí fechas y huéspedes. Abrimos WhatsApp con el mensaje listo.</p>
+      </div>
+      ${BOOKING_URL ? `<a href="${BOOKING_URL}" target="_blank" class="mt-4 md:mt-0 px-5 py-3 rounded-xl border">O reservá en el motor de reservas</a>` : ''}
+    </div>
+    <form onsubmit="sendWhatsAppReserva(event)" class="mt-6 grid md:grid-cols-6 gap-3 p-5 rounded-2xl bg-white border border-slate-200 shadow-soft">
+      <div class="md:col-span-2">
+        <label for="checkin" class="text-sm text-slate-600">Check‑in</label>
+        <input id="checkin" type="date" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-300" />
+      </div>
+      <div class="md:col-span-2">
+        <label for="checkout" class="text-sm text-slate-600">Check‑out</label>
+        <input id="checkout" type="date" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-300" />
+      </div>
+      <div>
+        <label for="guests" class="text-sm text-slate-600">Huéspedes</label>
+        <input id="guests" type="number" min="1" value="2" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-300" />
+      </div>
+      <div class="hidden">
+        <label for="room" class="text-sm">Habitación</label>
+        <input id="room" type="text" />
+      </div>
+      <div class="flex items-end">
+        <button class="w-full px-4 py-3 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700">Enviar por WhatsApp</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- CONTACTO -->
+  <section id="contacto" class="max-w-7xl mx-auto px-4 py-12">
+    <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight">Contacto</h2>
+    <p class="mt-2 text-slate-700">Escribinos por formulario, email o WhatsApp.</p>
+    <div class="mt-6 grid md:grid-cols-3 gap-4">
+      <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-soft md:col-span-2">
+        <form onsubmit="sendWhatsAppContacto(event)" class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label for="c_name" class="text-sm text-slate-600">Nombre</label>
+            <input id="c_name" type="text" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-300" />
+          </div>
+          <div>
+            <label for="c_email" class="text-sm text-slate-600">Email</label>
+            <input id="c_email" type="email" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-300" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="c_reason" class="text-sm text-slate-600">Motivo</label>
+            <select id="c_reason" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-300">
+              <option>Consulta general</option>
+              <option>Reserva</option>
+              <option>Evento / corporativo</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="c_msg" class="text-sm text-slate-600">Mensaje</label>
+            <textarea id="c_msg" rows="4" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-300"></textarea>
+          </div>
+          <div class="sm:col-span-2 flex gap-3">
+            <button class="px-5 py-3 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700">Enviar por WhatsApp</button>
+            <a class="px-5 py-3 rounded-xl border border-slate-200" href="mailto:${EMAIL_CONTACT}">Enviar por Email</a>
+          </div>
+        </form>
+      </div>
+      <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-soft">
+        <p class="font-semibold" data-brand></p>
+        <p class="text-sm text-slate-600" data-address></p>
+        <p class="text-sm text-slate-600 mt-1">Email: <span data-email></span></p>
+        <p class="text-sm text-slate-600">WhatsApp: <span data-wa></span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FULL PERSONALIZADO (Banner comercial) -->
+  <section class="max-w-7xl mx-auto px-4 pb-12">
+    <div class="p-6 rounded-2xl bg-emerald-50 border border-emerald-200">
+      <h3 class="font-extrabold text-emerald-900">¿Querés una versión 100% personalizada?</h3>
+      <p class="text-sm text-emerald-900/80 mt-1">Diseño a medida, páginas extra (Eventos, Restaurante, Blog) e integración con tu motor de reservas. Pedinos una demo privada.</p>
+      <a href="#contacto" class="inline-block mt-3 px-5 py-3 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700">Solicitar propuesta personalizada</a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 py-10 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-slate-600">
+      <p>© <span id="year"></span> <span data-brand></span>. DEMO para uso comercial ilustrativo.</p>
+      <div class="flex items-center gap-4">
+        <a class="underline" href="#">Política de privacidad</a>
+        <a class="underline" href="#">Términos</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- BOTÓN flotante WhatsApp -->
+  <a href="https://wa.me/" onclick="this.href=`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Hola! Quiero información para reservar.')}`" target="_blank" aria-label="WhatsApp" class="fixed bottom-5 right-5 w-14 h-14 rounded-full bg-green-500 text-white grid place-content-center shadow-soft">💬</a>
+</body>
+</html>
